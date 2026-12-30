@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Restaurant</title>
+<style>
+body{margin:0;font-family:Arial;background:#fff7ed;color:#333}
+header{background:#a52a18;color:white;text-align:center;padding:22px}
+h2{text-align:center}
+.menu{padding:12px}
+.item{background:white;padding:12px;margin:10px 0;
+border-radius:12px;box-shadow:0 2px 6px #ddd}
+.item button{background:#a52a18;color:white;border:0;
+padding:7px 13px;border-radius:6px}
+.price{color:#a52a18;font-weight:bold}
+.qty{width:45px;padding:6px}
+.total{background:#222;color:white;padding:18px;
+position:sticky;bottom:0;text-align:center}
+input{padding:10px;margin:5px;width:85%;border:1px solid #ccc}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍽️ MY RESTAURANT</h1>
+<p>स्वादिष्ट खाना, उचित दाम</p>
+</header>
+
+<h2>हमारा मेन्यू</h2>
+<div class="menu" id="menu"></div>
+
+<div class="total">
+<h2>कुल बिल: ₹<span id="total">0</span></h2>
+<input id="customer" placeholder="ग्राहक का नाम">
+<input id="phone" placeholder="मोबाइल नंबर">
+<br>
+<button onclick="sendOrder()">WhatsApp पर ऑर्डर करें</button>
+</div>
+
+<script>
+const items = [
+["समोसा",8],["चाय",10],["स्पेशल चाय",15],
+["बर्गर",25],["स्पेशल बर्गर",35],
+["चाउमीन हाफ",20],["चाउमीन फुल",35],
+["मंचूरियन हाफ",30],["मंचूरियन फुल",60],
+["फिंगर हाफ",15],["फिंगर फुल",30],
+["छेना 1 पीस",20],["रसगुल्ला 1 पीस",15],
+["छोला समोसा",25],
+["फ्राइड राइस हाफ",20],["फ्राइड राइस फुल",40],
+["ब्रेड पकौड़ा",15],
+["मोमोज हाफ",20],["मोमोज फुल",40],
+["बड़ी",20],
+["केक 1 पाउंड",180],["केक 2 पाउंड",350],
+["पानी 500ml",10],["पानी 1 लीटर",20],
+["पानी 2 लीटर",30],
+["आलू पकौड़ी 100 ग्राम",20],
+["चिप्स ₹10 वाला",10],
+["चिप्स ₹20 वाला",20],
+["चिप्स ₹40 वाला",40]
+];
+
+const menu=document.getElementById("menu");
+
+items.forEach((item,i)=>{
+menu.innerHTML+=`
+<div class="item">
+<b>${item[0]}</b>
+<p class="price">₹${item[1]}</p>
+<button onclick="change(${i},-1)">−</button>
+<input class="qty" id="q${i}" type="number" value="0" min="0"
+onchange="calculate()">
+<button onclick="change(${i},1)">+</button>
+</div>`;
+});
+
+function change(i,n){
+let q=document.getElementById("q"+i);
+q.value=Math.max(0,(Number(q.value)||0)+n);
+calculate();
+}
+
+function calculate(){
+let total=0;
+items.forEach((item,i)=>{
+total+=item[1]*(Number(document.getElementById("q"+i).value)||0);
+});
+document.getElementById("total").innerText=total;
+}
+
+function sendOrder(){
+let msg="Restaurant Order%0A";
+let total=0;
+items.forEach((item,i)=>{
+let q=Number(document.getElementById("q"+i).value)||0;
+if(q>0){
+msg+=encodeURIComponent(item[0]+" x "+q+" = ₹"+item[1]*q)+"%0A";
+total+=item[1]*q;
+}
+});
+let name=document.getElementById("customer").value;
+let phone=document.getElementById("phone").value;
+msg+="Total Bill: ₹"+total;
+msg+="%0AName: "+encodeURIComponent(name);
+msg+="%0AMobile: "+encodeURIComponent(phone);
+window.open("https://wa.me/?text="+msg,"_blank");
+}
+</script>
+</body>
+</html>
